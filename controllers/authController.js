@@ -3,7 +3,7 @@ const User = require("../models/User");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
-const nodemailer = require("nodemailer");
+const { Resend } = require("resend");
 
 exports.register = async (req, res, next) => {
   try {
@@ -114,7 +114,7 @@ exports.forgotPassword = async (req, res, next) => {
     }
 
     user = await User.findOne({ email: email.toLowerCase().trim() });
-    
+
     if (!user) {
       return res.status(200).json({
         message: "If the email is registered, a reset link will be sent.",
@@ -136,25 +136,21 @@ exports.forgotPassword = async (req, res, next) => {
     await user.save();
 
     // Configure email service
-    const transporter = nodemailer.createTransport({
-      host: "smtp.gmail.com",
-      port: Number(process.env.SMTP_PORT),
-      secure: process.env.SMTP_SECURE === "true",
-      auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS,
-      },
-    });
+    const resend = new Resend(process.env.RESEND_API_KEY);
 
     const resetURL = `${process.env.CLIENT_URL}/reset-password?token=${resetToken}`;
 
-    await transporter.sendMail({
-      from: process.env.FROM_EMAIL,
-      to: user.email,
+    const { error } = await resend.emails.send({
+      from: "Task Manager <onboarding@resend.dev>",
+      to: [user.email],
       subject: "Task Manager - Password Reset",
       text: `Reset your password using this link: ${resetURL}. This link expires in 10 minutes.`,
     });
-    
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
     res.status(200).json({
       message: "If the email is registered, a reset link will be sent.",
     });
