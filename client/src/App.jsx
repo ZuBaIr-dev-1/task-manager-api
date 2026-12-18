@@ -5,6 +5,7 @@ import heroImg from "./assets/hero.png";
 import reactLogo from "./assets/react.svg";
 import viteLogo from "./assets/vite.svg";
 import "./App.css";
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
 function App() {
   const [tasks, setTasks] = useState([]);
@@ -33,7 +34,7 @@ function App() {
       }
 
       try {
-        const response = await fetch("http://localhost:3000/api/tasks", {
+        const response = await fetch(API_URL + "/api/tasks", {
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -65,7 +66,7 @@ function App() {
     e.preventDefault();
 
     try {
-      const response = await fetch("http://localhost:3000/api/auth/register", {
+      const response = await fetch(API_URL + "/api/auth/register", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -96,7 +97,7 @@ function App() {
     e.preventDefault();
 
     try {
-      const response = await fetch("http://localhost:3000/api/auth/login", {
+      const response = await fetch(API_URL + "/api/auth/login", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -122,67 +123,67 @@ function App() {
   };
 
   const handleForgotPassword = async (e) => {
-  e.preventDefault();
+    e.preventDefault();
 
-  try {
-    const response = await fetch("http://localhost:3000/api/auth/forgot-password", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ email }),
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.message || "Something went wrong");
-    }
-
-    alert(data.message);
-    setShowForgotPassword(false);
-  } catch (error) {
-    alert(error.message);
-  }
-};
-
-const handleResetPassword = async (e) => {
-  e.preventDefault();
-
-  if (newPassword !== confirmPassword) {
-    alert("Passwords do not match");
-    return;
-  }
-
-  try {
-    const params = new URLSearchParams(window.location.search);
-    const token = params.get("token");
-
-    const response = await fetch(
-      `http://localhost:3000/api/auth/reset-password/${token}`,
-      {
-        method: "PATCH",
+    try {
+      const response = await fetch(API_URL + "/api/auth/forgot-password", {
+        method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ password: newPassword }),
+        body: JSON.stringify({ email }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Something went wrong");
       }
-    );
 
-    const data = await response.json();
+      alert(data.message);
+      setShowForgotPassword(false);
+    } catch (error) {
+      alert(error.message);
+    }
+  };
 
-    if (!response.ok) {
-      throw new Error(data.message || "Password reset failed");
+  const handleResetPassword = async (e) => {
+    e.preventDefault();
+
+    if (newPassword !== confirmPassword) {
+      alert("Passwords do not match");
+      return;
     }
 
-    alert("Password reset successful! Please log in.");
-    setNewPassword("");
-    setConfirmPassword("");
-    window.history.replaceState({}, "", "/");
-  } catch (error) {
-    alert(error.message);
-  }
-};
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const token = params.get("token");
+
+      const response = await fetch(
+        `${API_URL}/api/auth/reset-password/${token}`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ password: newPassword }),
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Password reset failed");
+      }
+
+      alert("Password reset successful! Please log in.");
+      setNewPassword("");
+      setConfirmPassword("");
+      window.history.replaceState({}, "", "/");
+    } catch (error) {
+      alert(error.message);
+    }
+  };
   const startEdit = (task) => {
     setEditingTaskId(task.id);
     setEditingText(task.text);
@@ -190,17 +191,14 @@ const handleResetPassword = async (e) => {
 
   const saveEdit = async (taskId) => {
     try {
-      const response = await fetch(
-        `http://localhost:3000/api/tasks/${taskId}`,
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({ title: editingText.trim() }),
+      const response = await fetch(`$API_URL + /api/tasks/${taskId}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
-      );
+        body: JSON.stringify({ title: editingText.trim() }),
+      });
 
       const data = await response.json();
 
@@ -227,7 +225,7 @@ const handleResetPassword = async (e) => {
   };
   const addTask = async (taskText) => {
     try {
-      const response = await fetch("http://localhost:3000/api/tasks", {
+      const response = await fetch(API_URL + "/api/tasks", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -264,7 +262,7 @@ const handleResetPassword = async (e) => {
       const selectedTask = tasks.find((task) => task.id === id);
 
       // Send the opposite completed value to the backend
-      const response = await fetch(`http://localhost:3000/api/tasks/${id}`, {
+      const response = await fetch(`API_URL + "/api/tasks/${id}"`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
@@ -300,7 +298,7 @@ const handleResetPassword = async (e) => {
 
   const deleteTask = async (id) => {
     try {
-      const response = await fetch(`http://localhost:3000/api/tasks/${id}`, {
+      const response = await fetch(`${API_URL}/api/tasks/${id}`, {
         method: "DELETE",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -329,7 +327,7 @@ const handleResetPassword = async (e) => {
     try {
       await Promise.all(
         completedTasks.map((task) =>
-          fetch(`http://localhost:3000/api/tasks/${task.id}`, {
+          fetch(`${API_URl}/api/tasks/${task.id}`, {
             method: "DELETE",
             headers: {
               Authorization: `Bearer ${token}`,
@@ -355,31 +353,31 @@ const handleResetPassword = async (e) => {
 
   return (
     <div className="app-container">
-    {new URLSearchParams(window.location.search).has("token") && (
-  <form className="auth-container" onSubmit={handleResetPassword}>
-    <h2>Reset Password</h2>
+      {new URLSearchParams(window.location.search).has("token") && (
+        <form className="auth-container" onSubmit={handleResetPassword}>
+          <h2>Reset Password</h2>
 
-    <input
-      type="password"
-      placeholder="Enter new password"
-      value={newPassword}
-      onChange={(e) => setNewPassword(e.target.value)}
-      required
-      minLength={8}
-    />
+          <input
+            type="password"
+            placeholder="Enter new password"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            required
+            minLength={8}
+          />
 
-    <input
-      type="password"
-      placeholder="Confirm new password"
-      value={confirmPassword}
-      onChange={(e) => setConfirmPassword(e.target.value)}
-      required
-      minLength={8}
-    />
+          <input
+            type="password"
+            placeholder="Confirm new password"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            required
+            minLength={8}
+          />
 
-    <button type="submit">Reset Password</button>
-  </form>
-)}
+          <button type="submit">Reset Password</button>
+        </form>
+      )}
       {!token && (
         <form className="auth-container" onSubmit={handleRegister}>
           <h2>Register</h2>
@@ -440,21 +438,21 @@ const handleResetPassword = async (e) => {
         </form>
       )}
       {showForgotPassword && (
-  <form className="auth-container" onSubmit={handleForgotPassword}>
-    <h2>Forgot Password</h2>
-    <input
-      type="email"
-      placeholder="Enter your registered email"
-      value={email}
-      onChange={(e) => setEmail(e.target.value)}
-      required
-    />
-    <button type="submit">Send Reset Link</button>
-    <button type="button" onClick={() => setShowForgotPassword(false)}>
-      Back to Login
-    </button>
-  </form>
-)}
+        <form className="auth-container" onSubmit={handleForgotPassword}>
+          <h2>Forgot Password</h2>
+          <input
+            type="email"
+            placeholder="Enter your registered email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+          <button type="submit">Send Reset Link</button>
+          <button type="button" onClick={() => setShowForgotPassword(false)}>
+            Back to Login
+          </button>
+        </form>
+      )}
 
       {token && (
         <div className="header-actions">
@@ -474,7 +472,6 @@ const handleResetPassword = async (e) => {
         </div>
       )}
       <TaskHeader />
-
 
       {token && <TaskForm addTask={addTask} />}
 
