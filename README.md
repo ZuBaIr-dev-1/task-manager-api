@@ -20,7 +20,7 @@ Users can register, log in securely, and manage their personal tasks. It include
 
 ## Technologies Used
 
-**Backend:** Node.js, Express.js, MongoDB, Mongoose, JWT, bcrypt, Nodemailer
+**Backend:** Node.js, Express.js, MongoDB, Mongoose, JWT, bcrypt, Resend
 
 **Frontend:** React.js, Vite, HTML, CSS, JavaScript
 
@@ -55,21 +55,20 @@ Create a `.env` file in the root directory:
 PORT=3000
 MONGO_URI=your_mongodb_connection_string
 JWT_SECRET=your_secret_key
-EMAIL_USER=your_gmail_address
-EMAIL_PASS=your_gmail_app_password
+RESEND_API_KEY=your_resend_api_key
 CLIENT_URL=http://localhost:5173
 ```
 
 Replace the example values with your own configuration.
 
-> **Email setup:** If using Gmail with Nodemailer, use a Google App Password for `EMAIL_PASS`, not your regular Gmail password.
+
 
 Never upload your `.env` file to GitHub.
 
 ### 4. Start the backend server
 
 ```bash
-node server.js
+npm start
 ```
 
 Backend: http://localhost:3000
@@ -84,7 +83,12 @@ npm install
 ```
 
 ### 6. Start the frontend
+Create a `.env` file inside the `client` folder:
 
+```env
+VITE_API_URL=http://localhost:3000
+```
+Start the frontend:
 ```bash
 npm run dev
 ```
