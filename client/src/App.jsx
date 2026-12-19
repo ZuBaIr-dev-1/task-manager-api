@@ -191,7 +191,7 @@ function App() {
 
   const saveEdit = async (taskId) => {
     try {
-      const response = await fetch(`$API_URL + /api/tasks/${taskId}`, {
+      const response = await fetch(`${API_URL}/api/tasks/${taskId}`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
@@ -262,7 +262,7 @@ function App() {
       const selectedTask = tasks.find((task) => task.id === id);
 
       // Send the opposite completed value to the backend
-      const response = await fetch(`API_URL + "/api/tasks/${id}"`, {
+      const response = await fetch(`${API_URL}/api/tasks/${id}`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
@@ -327,7 +327,7 @@ function App() {
     try {
       await Promise.all(
         completedTasks.map((task) =>
-          fetch(`${API_URl}/api/tasks/${task.id}`, {
+          fetch(`${API_URL}/api/tasks/${task.id}`, {
             method: "DELETE",
             headers: {
               Authorization: `Bearer ${token}`,
@@ -519,9 +519,9 @@ function App() {
       ) : (
         <ul>
           {filteredTasks.map((task) => (
-            <li key={task.id}>
+            <li className="task-item" key={task.id}>
               {editingTaskId === task.id ? (
-                <div>
+                <div className="edit-task-form">
                   <input
                     value={editingText}
                     onChange={(e) => setEditingText(e.target.value)}
@@ -530,29 +530,39 @@ function App() {
                   <button onClick={cancelEdit}>Cancel</button>
                 </div>
               ) : (
-                <span
-                  style={{
-                    textDecoration: task.completed ? "line-through" : "none",
-                  }}
-                >
-                  {task.text}
-                </span>
-              )}
+                <>
+                  <span
+                    className="task-text"
+                    style={{
+                      textDecoration: task.completed ? "line-through" : "none",
+                    }}
+                  >
+                    {task.text}
+                  </span>
 
-              <input
-                type="checkbox"
-                checked={task.completed}
-                onChange={() => toggleTask(task.id)}
-              />
-              <button className="edit-btn" onClick={() => startEdit(task)}>
-                Edit
-              </button>
-              <button
-                className="delete-btn"
-                onClick={() => deleteTask(task.id)}
-              >
-                Delete
-              </button>
+                  <div className="task-actions">
+                    <input
+                      type="checkbox"
+                      checked={task.completed}
+                      onChange={() => toggleTask(task.id)}
+                    />
+
+                    <button
+                      className="edit-btn"
+                      onClick={() => startEdit(task)}
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      className="delete-btn"
+                      onClick={() => deleteTask(task.id)}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </>
+              )}
             </li>
           ))}
         </ul>
