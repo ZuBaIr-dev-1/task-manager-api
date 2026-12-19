@@ -26,6 +26,7 @@ function App() {
   const [showForgotPassword, setShowForgotPassword] = useState(false);
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showRegister, setShowRegister] = useState(false);
   useEffect(() => {
     const fetchTasks = async () => {
       if (!token) {
@@ -353,6 +354,7 @@ function App() {
 
   return (
     <div className="app-container">
+      <TaskHeader />
       {new URLSearchParams(window.location.search).has("token") && (
         <form className="auth-container" onSubmit={handleResetPassword}>
           <h2>Reset Password</h2>
@@ -378,7 +380,7 @@ function App() {
           <button type="submit">Reset Password</button>
         </form>
       )}
-      {!token && (
+      {!token && showRegister && (
         <form className="auth-container" onSubmit={handleRegister}>
           <h2>Register</h2>
 
@@ -407,9 +409,15 @@ function App() {
           />
 
           <button type="submit">Register</button>
+          <p>
+            Already have an account?{" "}
+            <button type="button" onClick={() => setShowRegister(false)}>
+              Login
+            </button>
+          </p>
         </form>
       )}
-      {!token && (
+      {!token && !showRegister && (
         <form className="auth-container" onSubmit={handleLogin}>
           <h2>Login</h2>
 
@@ -430,6 +438,12 @@ function App() {
           />
 
           <button type="submit">Login</button>
+          <p>
+            Don't have an account?{" "}
+            <button type="button" onClick={() => setShowRegister(true)}>
+              Register
+            </button>
+          </p>
           <p className="forgot-link">
             <button type="button" onClick={() => setShowForgotPassword(true)}>
               Forgot Password?
@@ -471,7 +485,6 @@ function App() {
           </button>
         </div>
       )}
-      <TaskHeader />
 
       {token && <TaskForm addTask={addTask} />}
 
